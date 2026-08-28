@@ -1,0 +1,789 @@
+/* =========================================================
+   KISAN QUEUE — Smart Procurement Management System
+   Professional design system
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root {
+  --field: #1F5E3D;
+  --field-dark: #163F29;
+  --field-light: #E7F0EA;
+  --gold: #C08A2E;
+  --gold-light: #FBF1DD;
+  --alert: #B3432D;
+  --alert-light: #FBEAE5;
+  --success: #2E7D4F;
+  --success-light: #E6F4EB;
+
+  --bg: #F5F7F4;
+  --card: #FFFFFF;
+  --ink: #1C2320;
+  --ink-soft: #5B665F;
+  --ink-faint: #8A9490;
+  --line: #E3E8E1;
+
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-card: 0 2px 8px rgba(28, 35, 32, 0.05), 0 1px 2px rgba(28, 35, 32, 0.04);
+  --shadow-raised: 0 12px 32px rgba(28, 35, 32, 0.10);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(31, 94, 61, 0.05), transparent 40%),
+    radial-gradient(circle at 0% 100%, rgba(192, 138, 46, 0.05), transparent 40%);
+  background-attachment: fixed;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: 'Manrope', 'Inter', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+/* =========================================
+   SHARED PAGE / CARD LAYOUT
+========================================= */
+
+.register-page,
+.booking-page,
+.queue-page,
+.home-page,
+.centre-page,
+.status-page,
+.officer-login-page,
+.farmer-login-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 32px 20px;
+}
+
+.register-card,
+.booking-card,
+.queue-card,
+.home-card,
+.centre-card,
+.status-card,
+.officer-login-card,
+.farmer-login-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--card);
+  padding: 36px 32px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+  border: 1px solid var(--line);
+  position: relative;
+}
+
+.centre-card {
+  max-width: 620px;
+}
+
+/* Signature top accent bar on every card */
+.register-card::before,
+.booking-card::before,
+.queue-card::before,
+.home-card::before,
+.centre-card::before,
+.status-card::before,
+.officer-login-card::before,
+.farmer-login-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 32px; right: 32px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, var(--field), var(--gold));
+}
+
+/* Language */
+
+.language-box, .global-language {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.language-box label, .global-language label {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.language-box select, .global-language select {
+  padding: 7px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-weight: 600;
+  background: var(--field-light);
+  color: var(--field-dark);
+  cursor: pointer;
+}
+
+/* Logo / icons */
+
+.logo, .home-icon, .queue-icon, .status-icon, .farmer-login-icon, .officer-icon {
+  text-align: center;
+  font-size: 42px;
+  margin: 4px 0 8px;
+  filter: drop-shadow(0 4px 10px rgba(31, 94, 61, 0.15));
+}
+
+/* Headings */
+
+.register-card h1,
+.booking-card h1,
+.home-card h1,
+.centre-card h1,
+.status-card h1,
+.officer-login-card h1,
+.farmer-login-card h1 {
+  text-align: center;
+  margin: 4px 0 6px;
+  color: var(--field-dark);
+  font-size: 25px;
+}
+
+.booking-card h2 {
+  font-size: 16px;
+  color: var(--ink);
+  margin: 20px 0 10px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+}
+
+.subtitle,
+.booking-card .subtitle,
+.centre-subtitle,
+.home-card > p,
+.officer-login-card > p,
+.farmer-login-card > p {
+  text-align: center;
+  color: var(--ink-soft);
+  margin-bottom: 22px;
+  line-height: 1.55;
+  font-size: 14.5px;
+}
+
+/* Form fields — unified across every card */
+
+.register-card label,
+.booking-card label,
+.centre-card label,
+.officer-login-card label,
+.farmer-login-card label,
+.payment-box label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-soft);
+  margin-top: 16px;
+  margin-bottom: 7px;
+}
+
+.register-card input,
+.booking-card input,
+.booking-card select,
+.centre-card input,
+.centre-card select,
+.officer-login-card input,
+.farmer-login-card input,
+.payment-box input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  color: var(--ink);
+  background: #FCFDFC;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.register-card input:focus,
+.booking-card input:focus,
+.booking-card select:focus,
+.centre-card input:focus,
+.centre-card select:focus,
+.officer-login-card input:focus,
+.farmer-login-card input:focus,
+.payment-box input:focus {
+  outline: none;
+  border-color: var(--field);
+  box-shadow: 0 0 0 3px var(--field-light);
+  background: #fff;
+}
+
+/* Primary buttons — unified */
+
+.register-card button,
+.booking-card form button,
+.officer-login-card button,
+.farmer-login-card form button,
+.next-button,
+.complete-button,
+.payment-button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 14px 18px;
+  background: var(--field);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.register-card button:hover,
+.booking-card form button:hover,
+.officer-login-card button:hover,
+.farmer-login-card form button:hover,
+.next-button:hover,
+.complete-button:hover,
+.payment-button:hover {
+  background: var(--field-dark);
+}
+
+.register-card button:active,
+.booking-card form button:active,
+.next-button:active,
+.complete-button:active,
+.payment-button:active {
+  transform: scale(0.99);
+}
+
+.register-card button:disabled,
+.farmer-login-card form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Messages */
+
+.success-message, .booking-success {
+  background: var(--success-light);
+  color: var(--field-dark);
+  border: 1px solid #C8E4D3;
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.booking-success h3 { color: var(--field-dark); font-size: 16px; margin-bottom: 6px; }
+.booking-success p { margin: 0; }
+
+.error-message, .farmer-login-error, .officer-error {
+  background: var(--alert-light);
+  color: var(--alert);
+  border: 1px solid #F3CFC5;
+  border-radius: var(--radius-sm);
+  padding: 12px 15px;
+  margin-top: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* =========================================
+   NAV BARS
+========================================= */
+
+.simple-nav, .farmer-nav, .officer-nav {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card);
+  padding: 14px 22px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+.nav-left {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--field-dark);
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.nav-buttons button {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.nav-buttons button:hover {
+  border-color: var(--field);
+  color: var(--field-dark);
+  background: var(--field-light);
+}
+
+/* =========================================
+   QUEUE NUMBER / TOKEN DISPLAY
+========================================= */
+
+.queue-number {
+  text-align: center;
+  background: var(--field-light);
+  border: 1.5px dashed #B9D4C4;
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.queue-number strong {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--field-dark);
+  margin-top: 4px;
+}
+
+.centre-name {
+  text-align: center;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.queue-box, .serving-box {
+  background: var(--field-light);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin: 14px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.serving-box {
+  background: var(--gold-light);
+  border: 1px solid #EEDCA8;
+}
+
+.queue-box span, .serving-box span {
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.queue-box strong, .serving-box strong {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 24px;
+  color: var(--field-dark);
+}
+
+.serving-box strong { color: #8A6415; }
+
+.people-ahead {
+  text-align: center;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  margin: 16px 0;
+}
+
+.people-ahead strong {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 42px;
+  color: var(--field-dark);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.people-ahead span {
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.my-turn {
+  text-align: center;
+  background: var(--success-light);
+  border: 1.5px solid #B9DEC5;
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin: 16px 0;
+  color: var(--field-dark);
+  font-weight: 700;
+}
+
+.my-turn strong { font-size: 18px; }
+
+.live-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--field);
+}
+
+.live-text::before {
+  content: "";
+  width: 7px; height: 7px;
+  background: var(--field);
+  border-radius: 50%;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+/* =========================================
+   HOME PAGE
+========================================= */
+
+.home-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.home-options button {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--line);
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: all 0.15s ease;
+}
+
+.home-options button:hover {
+  border-color: var(--field);
+  background: var(--field-light);
+  transform: translateY(-1px);
+}
+
+.home-options span {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+/* =========================================
+   OFFICER / CENTRE DASHBOARD
+========================================= */
+
+.current-box {
+  background: var(--gold-light);
+  border: 1px solid #EEDCA8;
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin: 16px 0;
+}
+
+.current-box p:first-child {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8A6415;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.current-box > strong {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.current-box h3 {
+  margin-top: 10px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.dashboard-message {
+  text-align: center;
+  color: var(--ink-soft);
+  padding: 24px;
+  font-size: 14px;
+}
+
+.waiting-section {
+  margin-top: 22px;
+}
+
+.waiting-section h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+
+.farmer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  background: #fff;
+}
+
+.farmer-row strong {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--field-dark);
+  margin-right: 10px;
+}
+
+.farmer-row span { font-size: 13.5px; font-weight: 600; }
+.farmer-row small { display: block; color: var(--ink-faint); font-size: 11.5px; margin-top: 2px; }
+
+/* =========================================
+   STATUS PAGE
+========================================= */
+
+.status-centre {
+  text-align: center;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+
+.status-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.status-item:last-of-type { border-bottom: none; }
+
+.status-item span {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.status-item strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.completed, .status-completed {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.pending, .status-pending {
+  background: var(--gold-light);
+  color: #8A6415;
+}
+
+.booking-info {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.booking-info p {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin: 4px 0;
+}
+
+.auto-update {
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-faint);
+  margin-top: 18px;
+}
+
+/* =========================================
+   LOGIN SWITCH / LINKS
+========================================= */
+
+.register-link-button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px;
+  background: transparent;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--field-dark);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.register-link-button:hover {
+  background: var(--field-light);
+  border-color: var(--field);
+}
+
+.login-switch {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+  justify-content: center;
+}
+
+.login-switch button {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+
+.login-switch button:hover {
+  border-color: var(--field);
+  color: var(--field-dark);
+}
+
+/* =========================================
+   PAYMENT
+========================================= */
+
+.payment-box {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin-top: 16px;
+}
+
+.payment-box h3 {
+  font-size: 14px;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
+.payment-completed {
+  background: var(--success-light);
+  border: 1px solid #C8E4D3;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-top: 14px;
+}
+
+.payment-completed p {
+  margin: 3px 0;
+  font-size: 13.5px;
+  color: var(--field-dark);
+}
+
+.officer-status span {
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.officer-status strong {
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* =========================================
+   OTP INPUT (new)
+========================================= */
+
+.otp-input-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.otp-input-row input {
+  text-align: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  padding: 12px 0;
+}
+
+.otp-helper-text {
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  text-align: center;
+  margin-top: 10px;
+}
+
+.otp-resend-button {
+  background: none;
+  border: none;
+  color: var(--field);
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  margin-top: 4px;
+}
+
+.otp-resend-button:disabled {
+  color: var(--ink-faint);
+  cursor: not-allowed;
+  text-decoration: none;
+}
