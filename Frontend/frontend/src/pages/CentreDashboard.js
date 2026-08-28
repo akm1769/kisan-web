@@ -6,7 +6,6 @@ import React, {
 
 import translations from "../translations";
 
-
 function CentreDashboard({ language }) {
 
     const currentLanguage =
@@ -19,15 +18,44 @@ function CentreDashboard({ language }) {
         translations.english;
 
 
+    // =============================================
+    // DATE
+    // =============================================
+
     const [date, setDate] = useState(
         new Date().toISOString().split("T")[0]
     );
 
-    const [time, setTime] = useState(
-        "08:00-09:00"
-    );
 
-    const [queue, setQueue] = useState([]);
+    // =============================================
+    // CENTRES
+    // Same centres used in Booking.js
+    // =============================================
+
+    const [centres, setCentres] =
+        useState([]);
+
+    const [selectedCentre, setSelectedCentre] =
+        useState("");
+
+    const [selectedCentreData, setSelectedCentreData] =
+        useState(null);
+
+
+    // =============================================
+    // TIME
+    // =============================================
+
+    const [time, setTime] =
+        useState("");
+
+
+    // =============================================
+    // QUEUE
+    // =============================================
+
+    const [queue, setQueue] =
+        useState([]);
 
     const [message, setMessage] =
         useState("");
@@ -39,104 +67,227 @@ function CentreDashboard({ language }) {
         useState(null);
 
 
-    // IMPORTANT:
-    // This must match the centre ID used in Booking.js / backend.
-    const centreId = "C001";
+    // =============================================
+    // LOAD PROCUREMENT CENTRES
+    // Same API as Booking.js
+    // =============================================
+
+    useEffect(() => {
+
+        const loadCentres = async () => {
+
+            try {
+
+                const response =
+                    await fetch(
+                        "http://localhost:5000/api/centres"
+                    );
+
+                const data =
+                    await response.json();
 
 
-    // =====================================================
-    // LOAD QUEUE
-    // =====================================================
+                if (!response.ok) {
 
-    const loadQueue = useCallback(async () => {
+                    setMessage(
+                        "Unable to load procurement centres."
+                    );
 
-        try {
+                    return;
 
-            const response =
-                await fetch(
-                    `http://localhost:5000/api/centre/queue?centreId=${centreId}&date=${date}&time=${encodeURIComponent(time)}`
+                }
+
+
+                setCentres(
+                    Array.isArray(data)
+                        ? data
+                        : []
                 );
 
+            } catch (error) {
 
-            const data =
-                await response.json();
-
-
-            if (!response.ok) {
+                console.error(
+                    "Centre loading error:",
+                    error
+                );
 
                 setMessage(
-                    data.message ||
-                    t.unableLoadQueue ||
-                    "Unable to load queue."
+                    "Unable to connect to server."
                 );
+
+            }
+
+        };
+
+
+        loadCentres();
+
+    }, []);
+
+
+    // =============================================
+    // WHEN CENTRE CHANGES
+    // Find centre data and reset time
+    // =============================================
+
+    useEffect(() => {
+
+        if (!selectedCentre) {
+
+            setSelectedCentreData(null);
+            setTime("");
+            setQueue([]);
+
+            return;
+
+        }
+
+
+        const centre =
+            centres.find(
+                item =>
+                    String(item._id) ===
+                    String(selectedCentre)
+            );
+
+
+        setSelectedCentreData(
+            centre || null
+        );
+
+
+        setTime("");
+
+        setQueue([]);
+
+        setPaymentFarmer(null);
+
+        setPaymentAmount("");
+
+        setMessage("");
+
+    }, [
+        selectedCentre,
+        centres
+    ]);
+
+
+    // =============================================
+    // LOAD QUEUE
+    // =============================================
+
+    const loadQueue =
+        useCallback(async () => {
+
+            if (
+                !selectedCentre ||
+                !date ||
+                !time
+            ) {
+
+                setQueue([]);
 
                 return;
 
             }
 
 
-            setQueue(
-                Array.isArray(data) ? data : []
-            );
+            try {
 
-
-            // Keep selected payment farmer updated
-            if (paymentFarmer) {
-
-                const paymentFarmerId =
-                    paymentFarmer._id ||
-                    paymentFarmer.id;
-
-
-                const updatedPaymentFarmer =
-                    data.find(
-                        farmer =>
-                            String(
-                                farmer._id ||
-                                farmer.id
-                            ) ===
-                            String(
-                                paymentFarmerId
-                            )
+                const response =
+                    await fetch(
+                        `http://localhost:5000/api/centre/queue?centreId=${encodeURIComponent(selectedCentre)}&date=${encodeURIComponent(date)}&time=${encodeURIComponent(time)}`
                     );
 
 
-                if (updatedPaymentFarmer) {
+                const data =
+                    await response.json();
 
-                    setPaymentFarmer(
-                        updatedPaymentFarmer
+
+                if (!response.ok) {
+
+                    setMessage(
+                        data.message ||
+                        t.unableLoadQueue ||
+                        "Unable to load queue."
                     );
+
+                    return;
 
                 }
 
+
+                const queueData =
+                    Array.isArray(data)
+                        ? data
+                        : [];
+
+
+                setQueue(
+                    queueData
+                );
+
+
+                // Keep payment farmer updated
+
+                if (paymentFarmer) {
+
+                    const paymentFarmerId =
+                        paymentFarmer._id ||
+                        paymentFarmer.id;
+
+
+                    const updatedPaymentFarmer =
+                        queueData.find(
+                            farmer =>
+                                String(
+                                    farmer._id ||
+                                    farmer.id
+                                ) ===
+                                String(
+                                    paymentFarmerId
+                                )
+                        );
+
+
+                    if (
+                        updatedPaymentFarmer
+                    ) {
+
+                        setPaymentFarmer(
+                            updatedPaymentFarmer
+                        );
+
+                    }
+
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Queue loading error:",
+                    error
+                );
+
+                setMessage(
+                    t.serverError ||
+                    "Unable to connect to server."
+                );
+
             }
 
-        } catch (error) {
-
-            console.error(
-                "Queue loading error:",
-                error
-            );
-
-            setMessage(
-                t.serverError ||
-                "Unable to connect to server."
-            );
-
-        }
-
-    }, [
-        date,
-        time,
-        centreId,
-        paymentFarmer,
-        t
-    ]);
+        }, [
+            selectedCentre,
+            date,
+            time,
+            paymentFarmer,
+            t
+        ]);
 
 
-    // =====================================================
-    // AUTO REFRESH
-    // =====================================================
+    // =============================================
+    // AUTO REFRESH QUEUE
+    // =============================================
 
     useEffect(() => {
 
@@ -153,50 +304,69 @@ function CentreDashboard({ language }) {
         return () =>
             clearInterval(interval);
 
-    }, [loadQueue]);
+    }, [
+        loadQueue
+    ]);
 
 
-    // =====================================================
+    // =============================================
     // CURRENT FARMER
-    // =====================================================
+    // =============================================
 
     const currentFarmer =
         queue.find(
             farmer =>
-                farmer.status === "Serving"
+                farmer.status ===
+                "Serving"
         );
 
 
-    // =====================================================
+    // =============================================
     // WAITING FARMERS
-    // =====================================================
+    // =============================================
 
     const waitingFarmers =
         queue.filter(
             farmer =>
-                farmer.status === "Booked"
+                farmer.status ===
+                "Booked"
         );
 
 
-    // =====================================================
+    // =============================================
     // COMPLETED FARMERS
-    // =====================================================
+    // =============================================
 
     const completedFarmers =
         queue.filter(
             farmer =>
-                farmer.status === "Completed"
+                farmer.status ===
+                "Completed"
         );
 
 
-    // =====================================================
+    // =============================================
     // NEXT FARMER
-    // =====================================================
+    // =============================================
 
     const handleNextFarmer =
         async () => {
 
             setMessage("");
+
+
+            if (
+                !selectedCentre ||
+                !time
+            ) {
+
+                setMessage(
+                    "Please select a procurement centre and time slot first."
+                );
+
+                return;
+
+            }
 
 
             if (currentFarmer) {
@@ -242,7 +412,7 @@ function CentreDashboard({ language }) {
                                 JSON.stringify({
 
                                     centreId:
-                                        centreId,
+                                        selectedCentre,
 
                                     date:
                                         date,
@@ -302,9 +472,9 @@ function CentreDashboard({ language }) {
         };
 
 
-    // =====================================================
+    // =============================================
     // COMPLETE PROCUREMENT
-    // =====================================================
+    // =============================================
 
     const handleComplete =
         async () => {
@@ -332,7 +502,8 @@ function CentreDashboard({ language }) {
                     await fetch(
                         `http://localhost:5000/api/queue/complete/${farmerId}`,
                         {
-                            method: "PUT"
+                            method:
+                                "PUT"
                         }
                     );
 
@@ -387,9 +558,9 @@ function CentreDashboard({ language }) {
         };
 
 
-    // =====================================================
+    // =============================================
     // MARK PAYMENT AS PAID
-    // =====================================================
+    // =============================================
 
     const handlePayment =
         async () => {
@@ -461,7 +632,8 @@ function CentreDashboard({ language }) {
                     await fetch(
                         `http://localhost:5000/api/payment/complete/${farmerId}`,
                         {
-                            method: "PUT",
+                            method:
+                                "PUT",
 
                             headers: {
                                 "Content-Type":
@@ -532,9 +704,9 @@ function CentreDashboard({ language }) {
         };
 
 
-    // =====================================================
+    // =============================================
     // RENDER
-    // =====================================================
+    // =============================================
 
     return (
 
@@ -543,20 +715,77 @@ function CentreDashboard({ language }) {
             <div className="centre-card">
 
                 <h1>
-                    🌾 {t.centre || "Procurement Centre"}
+                    🌾 {t.centre ||
+                        "Procurement Centre"}
                 </h1>
 
 
                 <p className="centre-subtitle">
-                    {t.mainCentre ||
-                        "Main Procurement Centre"}
+
+                    {selectedCentreData
+                        ? `${selectedCentreData.name} - ${selectedCentreData.location}`
+                        : (
+                            t.mainCentre ||
+                            "Select a Procurement Centre"
+                        )}
+
                 </p>
 
 
-                {/* DATE */}
+                {/* =========================================
+                    PROCUREMENT CENTRE
+                ========================================= */}
 
                 <label>
-                    {t.date || "Date"}
+                    Procurement Centre
+                </label>
+
+
+                <select
+                    value={selectedCentre}
+                    onChange={(event) =>
+                        setSelectedCentre(
+                            event.target.value
+                        )
+                    }
+                >
+
+                    <option value="">
+                        Select Procurement Centre
+                    </option>
+
+
+                    {centres.map(
+                        centre => (
+
+                            <option
+                                key={centre._id}
+                                value={
+                                    String(
+                                        centre._id
+                                    )
+                                }
+                            >
+
+                                {centre.name} -
+                                {" "}
+                                {centre.location}
+
+                            </option>
+
+                        )
+                    )}
+
+                </select>
+
+
+                {/* =========================================
+                    DATE
+                ========================================= */}
+
+                <label>
+                    {t.date ||
+                        "Date"}
                 </label>
 
 
@@ -571,15 +800,21 @@ function CentreDashboard({ language }) {
                 />
 
 
-                {/* TIME */}
+                {/* =========================================
+                    TIME SLOT
+                ========================================= */}
 
                 <label>
-                    {t.timeSlot || "Time Slot"}
+                    {t.timeSlot ||
+                        "Time Slot"}
                 </label>
 
 
                 <select
                     value={time}
+                    disabled={
+                        !selectedCentreData
+                    }
                     onChange={(event) =>
                         setTime(
                             event.target.value
@@ -587,28 +822,39 @@ function CentreDashboard({ language }) {
                     }
                 >
 
-                    {/* These values now match Booking.js */}
+                    <option value="">
 
-                    <option value="08:00-09:00">
-                        08:00-09:00
+                        {!selectedCentreData
+                            ? "Select centre first"
+                            : "Select time slot"}
+
                     </option>
 
-                    <option value="09:00-10:00">
-                        09:00-10:00
-                    </option>
 
-                    <option value="10:00-11:00">
-                        10:00-11:00
-                    </option>
+                    {selectedCentreData?.slots?.map(
+                        (
+                            slot,
+                            index
+                        ) => (
 
-                    <option value="11:00-12:00">
-                        11:00-12:00
-                    </option>
+                            <option
+                                key={index}
+                                value={slot}
+                            >
+
+                                {slot}
+
+                            </option>
+
+                        )
+                    )}
 
                 </select>
 
 
-                {/* CURRENT FARMER */}
+                {/* =========================================
+                    CURRENT FARMER
+                ========================================= */}
 
                 <div className="current-box">
 
@@ -623,17 +869,25 @@ function CentreDashboard({ language }) {
                         <>
 
                             <strong>
-                                #{currentFarmer.queueNumber}
+                                #
+                                {
+                                    currentFarmer.queueNumber
+                                }
                             </strong>
 
 
                             <h3>
-                                {currentFarmer.farmerName}
+                                {
+                                    currentFarmer.farmerName
+                                }
                             </h3>
 
 
                             <p>
-                                📱 {currentFarmer.phone}
+                                📱{" "}
+                                {
+                                    currentFarmer.phone
+                                }
                             </p>
 
 
@@ -642,26 +896,23 @@ function CentreDashboard({ language }) {
                                 {t.procurement ||
                                     "Procurement"}:
 
-                                <strong
-                                    style={{
-                                        marginLeft:
-                                            "6px"
-                                    }}
-                                >
+                                {" "}
 
-                                    {currentFarmer.procurementStatus ===
-                                    "Completed"
+                                <strong>
 
-                                        ? `✓ ${
-                                            t.completed ||
-                                            "Completed"
-                                        }`
+                                    {
+                                        currentFarmer.procurementStatus ===
+                                        "Completed"
 
-                                        : `⏳ ${
-                                            t.pending ||
-                                            "Pending"
-                                        }`
+                                            ? `✓ ${
+                                                t.completed ||
+                                                "Completed"
+                                            }`
 
+                                            : `⏳ ${
+                                                t.pending ||
+                                                "Pending"
+                                            }`
                                     }
 
                                 </strong>
@@ -674,14 +925,155 @@ function CentreDashboard({ language }) {
                                 {t.payment ||
                                     "Payment"}:
 
-                                <strong
-                                    style={{
-                                        marginLeft:
-                                            "6px"
-                                    }}
-                                >
+                                {" "}
 
-                                    {currentFarmer.paymentStatus ===
+                                <strong>
+
+                                    {
+                                        currentFarmer.paymentStatus ===
+                                        "Paid"
+
+                                            ? `✓ ${
+                                                t.paid ||
+                                                "Paid"
+                                            }`
+
+                                            : `⏳ ${
+                                                t.pending ||
+                                                "Pending"
+                                            }`
+                                    }
+
+                                </strong>
+
+                            </p>
+
+
+                            {
+                                currentFarmer.procurementStatus !==
+                                "Completed" && (
+
+                                    <button
+                                        className="complete-button"
+                                        onClick={
+                                            handleComplete
+                                        }
+                                    >
+
+                                        ✓{" "}
+
+                                        {
+                                            t.completeProcurement ||
+                                            "COMPLETE PROCUREMENT"
+                                        }
+
+                                    </button>
+
+                                )
+                            }
+
+                        </>
+
+                    ) : (
+
+                        <>
+
+                            <strong>
+                                —
+                            </strong>
+
+
+                            <p>
+
+                                {!selectedCentre ||
+                                !time
+
+                                    ? "Select centre and time slot"
+
+                                    : (
+                                        t.noFarmerServing ||
+                                        "No farmer is being served"
+                                    )}
+
+                            </p>
+
+                        </>
+
+                    )}
+
+                </div>
+
+
+                {/* =========================================
+                    PAYMENT SECTION
+                ========================================= */}
+
+                {
+                    paymentFarmer && (
+
+                        <div
+                            className="current-box"
+                            style={{
+                                marginTop:
+                                    "20px"
+                            }}
+                        >
+
+                            <h3>
+                                💰{" "}
+
+                                {
+                                    t.payment ||
+                                    "Payment"
+                                }
+
+                            </h3>
+
+
+                            <p>
+
+                                <strong>
+
+                                    #
+                                    {
+                                        paymentFarmer.queueNumber
+                                    }
+
+                                </strong>
+
+                                {" - "}
+
+                                {
+                                    paymentFarmer.farmerName
+                                }
+
+                            </p>
+
+
+                            <p>
+
+                                {t.procurement ||
+                                    "Procurement"}:
+
+                                {" ✓ "}
+
+                                {
+                                    t.completed ||
+                                    "Completed"
+                                }
+
+                            </p>
+
+
+                            <p>
+
+                                {t.payment ||
+                                    "Payment"}:
+
+                                {" "}
+
+                                {
+                                    paymentFarmer.paymentStatus ===
                                     "Paid"
 
                                         ? `✓ ${
@@ -693,364 +1085,348 @@ function CentreDashboard({ language }) {
                                             t.pending ||
                                             "Pending"
                                         }`
-
-                                    }
-
-                                </strong>
+                                }
 
                             </p>
 
 
-                            {currentFarmer.procurementStatus !==
-                                "Completed" && (
+                            {
+                                paymentFarmer.paymentStatus !==
+                                "Paid" && (
 
-                                <button
-                                    className="complete-button"
-                                    onClick={
-                                        handleComplete
-                                    }
-                                >
+                                    <>
 
-                                    ✓{" "}
+                                        <label>
 
-                                    {t.completeProcurement ||
-                                        "COMPLETE PROCUREMENT"}
+                                            💰{" "}
 
-                                </button>
+                                            {
+                                                t.paymentAmount ||
+                                                "Payment Amount"
+                                            }
 
-                            )}
-
-                        </>
-
-                    ) : (
-
-                        <>
-
-                            <strong>—</strong>
-
-                            <p>
-                                {t.noFarmerServing ||
-                                    "No farmer is being served"}
-                            </p>
-
-                        </>
-
-                    )}
-
-                </div>
+                                        </label>
 
 
-                {/* PAYMENT SECTION */}
-
-                {paymentFarmer && (
-
-                    <div
-                        className="current-box"
-                        style={{
-                            marginTop:
-                                "20px"
-                        }}
-                    >
-
-                        <h3>
-                            💰 {t.payment || "Payment"}
-                        </h3>
-
-
-                        <p>
-
-                            <strong>
-                                #{paymentFarmer.queueNumber}
-                            </strong>
-
-                            {" - "}
-
-                            {paymentFarmer.farmerName}
-
-                        </p>
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            step="0.01"
+                                            placeholder={
+                                                t.enterAmount ||
+                                                "Enter amount"
+                                            }
+                                            value={
+                                                paymentAmount
+                                            }
+                                            onChange={
+                                                (event) =>
+                                                    setPaymentAmount(
+                                                        event.target.value
+                                                    )
+                                            }
+                                        />
 
 
-                        <p>
+                                        <button
+                                            className="complete-button"
+                                            onClick={
+                                                handlePayment
+                                            }
+                                        >
 
-                            {t.procurement ||
-                                "Procurement"}:
+                                            💰{" "}
 
-                            {" ✓ "}
+                                            {
+                                                t.markPaymentPaid ||
+                                                "MARK PAYMENT PAID"
+                                            }
 
-                            {t.completed ||
-                                "Completed"}
+                                        </button>
 
-                        </p>
+                                    </>
 
-
-                        <p>
-
-                            {t.payment ||
-                                "Payment"}:
-
-                            {" "}
-
-                            {paymentFarmer.paymentStatus ===
-                            "Paid"
-
-                                ? `✓ ${
-                                    t.paid ||
-                                    "Paid"
-                                }`
-
-                                : `⏳ ${
-                                    t.pending ||
-                                    "Pending"
-                                }`
-
+                                )
                             }
 
-                        </p>
+
+                            {
+                                paymentFarmer.paymentStatus ===
+                                "Paid" && (
+
+                                    <div>
+
+                                        <p>
+
+                                            ✓{" "}
+
+                                            {
+                                                t.paymentCompletedText ||
+                                                "Payment Completed"
+                                            }
+
+                                        </p>
 
 
-                        {paymentFarmer.paymentStatus !==
-                            "Paid" && (
+                                        {
+                                            paymentFarmer.paymentAmount !==
+                                            null &&
 
-                            <>
+                                            paymentFarmer.paymentAmount !==
+                                            undefined && (
 
-                                <label>
-                                    💰{" "}
+                                                <p>
 
-                                    {t.paymentAmount ||
-                                        "Payment Amount"}
-                                </label>
+                                                    💰{" "}
 
+                                                    {
+                                                        t.amount ||
+                                                        "Amount"
+                                                    }:
 
-                                <input
-                                    type="number"
-                                    min="1"
-                                    step="0.01"
-                                    placeholder={
-                                        t.enterAmount ||
-                                        "Enter amount"
-                                    }
-                                    value={
-                                        paymentAmount
-                                    }
-                                    onChange={
-                                        (event) =>
-                                            setPaymentAmount(
-                                                event.target.value
+                                                    {" "}₹
+
+                                                    {
+                                                        paymentFarmer.paymentAmount
+                                                    }
+
+                                                </p>
+
                                             )
-                                    }
-                                />
+                                        }
+
+                                    </div>
+
+                                )
+                            }
+
+                        </div>
+
+                    )
+                }
 
 
-                                <button
-                                    className="complete-button"
-                                    onClick={
-                                        handlePayment
-                                    }
-                                >
-
-                                    💰{" "}
-
-                                    {t.markPaymentPaid ||
-                                        "MARK PAYMENT PAID"}
-
-                                </button>
-
-                            </>
-
-                        )}
-
-
-                        {paymentFarmer.paymentStatus ===
-                            "Paid" && (
-
-                            <div>
-
-                                <p>
-
-                                    ✓{" "}
-
-                                    {t.paymentCompletedText ||
-                                        "Payment Completed"}
-
-                                </p>
-
-
-                                {paymentFarmer.paymentAmount !==
-                                    null &&
-                                    paymentFarmer.paymentAmount !==
-                                        undefined && (
-
-                                    <p>
-
-                                        💰{" "}
-
-                                        {t.amount ||
-                                            "Amount"}:
-
-                                        {" "}₹
-                                        {paymentFarmer.paymentAmount}
-
-                                    </p>
-
-                                )}
-
-                            </div>
-
-                        )}
-
-                    </div>
-
-                )}
-
-
-                {/* NEXT FARMER */}
+                {/* =========================================
+                    NEXT FARMER
+                ========================================= */}
 
                 <button
                     className="next-button"
                     onClick={
                         handleNextFarmer
                     }
+                    disabled={
+                        !selectedCentre ||
+                        !time
+                    }
                 >
 
-                    {t.nextFarmer ||
-                        "NEXT FARMER"}
+                    {
+                        t.nextFarmer ||
+                        "NEXT FARMER"
+                    }
 
                 </button>
 
 
-                {/* MESSAGE */}
+                {/* =========================================
+                    MESSAGE
+                ========================================= */}
 
-                {message && (
+                {
+                    message && (
 
-                    <div className="dashboard-message">
+                        <div className="dashboard-message">
 
-                        {message}
+                            {message}
 
-                    </div>
+                        </div>
 
-                )}
+                    )
+                }
 
 
-                {/* WAITING FARMERS */}
+                {/* =========================================
+                    WAITING FARMERS
+                ========================================= */}
 
                 <div className="waiting-section">
 
                     <h2>
-                        {t.waitingFarmers ||
-                            "Waiting Farmers"}
+
+                        {
+                            t.waitingFarmers ||
+                            "Waiting Farmers"
+                        }
+
                     </h2>
 
 
-                    {waitingFarmers.length === 0 ? (
+                    {
+                        waitingFarmers.length === 0
 
-                        <p>
-                            {t.noFarmersWaiting ||
-                                "No farmers waiting."}
-                        </p>
+                            ? (
 
-                    ) : (
+                                <p>
 
-                        waitingFarmers.map(
-                            farmer => (
+                                    {!selectedCentre ||
+                                    !time
 
-                                <div
-                                    className="farmer-row"
-                                    key={
-                                        farmer._id ||
-                                        farmer.id
-                                    }
-                                >
+                                        ? "Select procurement centre and time slot."
 
-                                    <strong>
-                                        #{farmer.queueNumber}
-                                    </strong>
+                                        : (
+                                            t.noFarmersWaiting ||
+                                            "No farmers waiting."
+                                        )}
 
-
-                                    <span>
-                                        {farmer.farmerName}
-                                    </span>
-
-
-                                    <small>
-                                        {farmer.time}
-                                    </small>
-
-                                </div>
+                                </p>
 
                             )
-                        )
 
-                    )}
+                            : (
+
+                                waitingFarmers.map(
+                                    farmer => (
+
+                                        <div
+                                            className="farmer-row"
+                                            key={
+                                                farmer._id ||
+                                                farmer.id
+                                            }
+                                        >
+
+                                            <strong>
+
+                                                #
+                                                {
+                                                    farmer.queueNumber
+                                                }
+
+                                            </strong>
+
+
+                                            <span>
+
+                                                {
+                                                    farmer.farmerName
+                                                }
+
+                                            </span>
+
+
+                                            <small>
+
+                                                {
+                                                    farmer.time
+                                                }
+
+                                            </small>
+
+                                        </div>
+
+                                    )
+                                )
+
+                            )
+                    }
 
                 </div>
 
 
-                {/* COMPLETED FARMERS */}
+                {/* =========================================
+                    COMPLETED FARMERS
+                ========================================= */}
 
                 <div className="waiting-section">
 
                     <h2>
-                        {t.completedToday ||
-                            "Completed Today"}
+
+                        {
+                            t.completedToday ||
+                            "Completed Today"
+                        }
+
                     </h2>
 
 
-                    {completedFarmers.length === 0 ? (
+                    {
+                        completedFarmers.length === 0
 
-                        <p>
-                            {t.noCompleted ||
-                                "No completed procurements."}
-                        </p>
+                            ? (
 
-                    ) : (
+                                <p>
 
-                        completedFarmers.map(
-                            farmer => (
-
-                                <div
-                                    className="farmer-row"
-                                    key={
-                                        farmer._id ||
-                                        farmer.id
+                                    {
+                                        t.noCompleted ||
+                                        "No completed procurements."
                                     }
-                                >
 
-                                    <strong>
-                                        #{farmer.queueNumber}
-                                    </strong>
-
-
-                                    <span>
-                                        {farmer.farmerName}
-                                    </span>
-
-
-                                    <small>
-
-                                        {farmer.paymentStatus ===
-                                        "Paid"
-
-                                            ? `✓ ${
-                                                t.paid ||
-                                                "Paid"
-                                            } ₹${
-                                                farmer.paymentAmount ||
-                                                0
-                                            }`
-
-                                            : `⏳ ${
-                                                t.paymentPending ||
-                                                "Payment Pending"
-                                            }`}
-
-                                    </small>
-
-                                </div>
+                                </p>
 
                             )
-                        )
 
-                    )}
+                            : (
+
+                                completedFarmers.map(
+                                    farmer => (
+
+                                        <div
+                                            className="farmer-row"
+                                            key={
+                                                farmer._id ||
+                                                farmer.id
+                                            }
+                                        >
+
+                                            <strong>
+
+                                                #
+                                                {
+                                                    farmer.queueNumber
+                                                }
+
+                                            </strong>
+
+
+                                            <span>
+
+                                                {
+                                                    farmer.farmerName
+                                                }
+
+                                            </span>
+
+
+                                            <small>
+
+                                                {
+                                                    farmer.paymentStatus ===
+                                                    "Paid"
+
+                                                        ? `✓ ${
+                                                            t.paid ||
+                                                            "Paid"
+                                                        } ₹${
+                                                            farmer.paymentAmount ||
+                                                            0
+                                                        }`
+
+                                                        : `⏳ ${
+                                                            t.paymentPending ||
+                                                            "Payment Pending"
+                                                        }`
+                                                }
+
+                                            </small>
+
+                                        </div>
+
+                                    )
+                                )
+
+                            )
+                    }
 
                 </div>
 
@@ -1061,6 +1437,5 @@ function CentreDashboard({ language }) {
     );
 
 }
-
 
 export default CentreDashboard;
