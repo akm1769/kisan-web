@@ -19,7 +19,7 @@ function Status() {
 
 
     const farmerId =
-        farmer?.id;
+        farmer?._id;
 
 
     const [status, setStatus] =
@@ -29,10 +29,6 @@ function Status() {
     const [error, setError] =
         useState("");
 
-
-    // =========================================
-    // LOAD STATUS
-    // =========================================
 
     const loadStatus =
         useCallback(async () => {
@@ -91,10 +87,6 @@ function Status() {
         }, [farmerId, language]);
 
 
-    // =========================================
-    // AUTO REFRESH
-    // =========================================
-
     useEffect(() => {
 
         loadStatus();
@@ -112,10 +104,6 @@ function Status() {
 
     }, [loadStatus]);
 
-
-    // =========================================
-    // ERROR
-    // =========================================
 
     if (error) {
 
@@ -137,10 +125,6 @@ function Status() {
 
     }
 
-
-    // =========================================
-    // LOADING
-    // =========================================
 
     if (!status) {
 
@@ -169,10 +153,6 @@ function Status() {
     }
 
 
-    // =========================================
-    // STATUS VALUES
-    // =========================================
-
     const procurementCompleted =
         status.procurementStatus ===
         "Completed";
@@ -182,10 +162,6 @@ function Status() {
         status.paymentStatus ===
         "Paid";
 
-
-    // =========================================
-    // PAGE
-    // =========================================
 
     return (
 
@@ -215,10 +191,6 @@ function Status() {
 
                 </p>
 
-
-                {/* =================================
-                    PROCUREMENT STATUS
-                ================================= */}
 
                 <div className="status-item">
 
@@ -270,10 +242,6 @@ function Status() {
                 </div>
 
 
-                {/* =================================
-                    PAYMENT STATUS
-                ================================= */}
-
                 <div className="status-item">
 
                     <div>
@@ -324,10 +292,6 @@ function Status() {
                 </div>
 
 
-                {/* =================================
-                    BOOKING INFORMATION
-                ================================= */}
-
                 <div className="booking-info">
 
                     <p>
@@ -373,10 +337,6 @@ function Status() {
 
                 </div>
 
-
-                {/* =================================
-                    AUTO UPDATE
-                ================================= */}
 
                 <p className="auto-update">
 

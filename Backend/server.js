@@ -21,7 +21,7 @@ app.use(express.json());
 
 const MONGODB_URI =
     process.env.MONGODB_URI ||
-    "mongodb://127.0.0.1:27017/kisan_queue";
+    "mongodb+srv://amoghakrishnam99:0bJFh0kYW2PMV7Rd@cluster0.rwttrl2.mongodb.net/kisan_queue?appName=Cluster0";
 
 mongoose
     .connect(MONGODB_URI)

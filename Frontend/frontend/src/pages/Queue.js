@@ -10,7 +10,7 @@ function Queue() {
     const farmer = JSON.parse(
         localStorage.getItem("farmer")
     );
-    const farmerId = farmer?.id;
+    const farmerId = farmer?._id;
 
     const [queue, setQueue] = useState(null);
     const [error, setError] = useState("");

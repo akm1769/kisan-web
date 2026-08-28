@@ -9,8 +9,13 @@ import translations from "../translations";
 
 function CentreDashboard({ language }) {
 
+    const currentLanguage =
+        language ||
+        localStorage.getItem("language") ||
+        "english";
+
     const t =
-        translations[language] ||
+        translations[currentLanguage] ||
         translations.english;
 
 
@@ -19,7 +24,7 @@ function CentreDashboard({ language }) {
     );
 
     const [time, setTime] = useState(
-        "10:00 AM - 11:00 AM"
+        "08:00-09:00"
     );
 
     const [queue, setQueue] = useState([]);
@@ -30,12 +35,12 @@ function CentreDashboard({ language }) {
     const [paymentAmount, setPaymentAmount] =
         useState("");
 
-    // NEW:
-    // Keeps the completed farmer selected
-    // so payment option remains visible.
     const [paymentFarmer, setPaymentFarmer] =
         useState(null);
 
+
+    // IMPORTANT:
+    // This must match the centre ID used in Booking.js / backend.
     const centreId = "C001";
 
 
@@ -70,20 +75,29 @@ function CentreDashboard({ language }) {
             }
 
 
-            setQueue(data);
+            setQueue(
+                Array.isArray(data) ? data : []
+            );
 
 
-            // ---------------------------------------------
-            // KEEP PAYMENT FARMER UPDATED
-            // ---------------------------------------------
-
+            // Keep selected payment farmer updated
             if (paymentFarmer) {
+
+                const paymentFarmerId =
+                    paymentFarmer._id ||
+                    paymentFarmer.id;
+
 
                 const updatedPaymentFarmer =
                     data.find(
                         farmer =>
-                            farmer.id ===
-                            paymentFarmer.id
+                            String(
+                                farmer._id ||
+                                farmer.id
+                            ) ===
+                            String(
+                                paymentFarmerId
+                            )
                     );
 
 
@@ -99,6 +113,11 @@ function CentreDashboard({ language }) {
 
         } catch (error) {
 
+            console.error(
+                "Queue loading error:",
+                error
+            );
+
             setMessage(
                 t.serverError ||
                 "Unable to connect to server."
@@ -109,8 +128,9 @@ function CentreDashboard({ language }) {
     }, [
         date,
         time,
-        t,
-        paymentFarmer
+        centreId,
+        paymentFarmer,
+        t
     ]);
 
 
@@ -221,11 +241,14 @@ function CentreDashboard({ language }) {
                             body:
                                 JSON.stringify({
 
-                                    centreId,
+                                    centreId:
+                                        centreId,
 
-                                    date,
+                                    date:
+                                        date,
 
-                                    time
+                                    time:
+                                        time
 
                                 })
 
@@ -255,7 +278,6 @@ function CentreDashboard({ language }) {
                 );
 
 
-                // Clear old payment selection
                 setPaymentFarmer(null);
 
                 setPaymentAmount("");
@@ -264,6 +286,11 @@ function CentreDashboard({ language }) {
                 await loadQueue();
 
             } catch (error) {
+
+                console.error(
+                    "Next farmer error:",
+                    error
+                );
 
                 setMessage(
                     t.unableUpdateQueue ||
@@ -294,11 +321,16 @@ function CentreDashboard({ language }) {
             }
 
 
+            const farmerId =
+                currentFarmer._id ||
+                currentFarmer.id;
+
+
             try {
 
                 const response =
                     await fetch(
-                        `http://localhost:5000/api/queue/complete/${currentFarmer.id}`,
+                        `http://localhost:5000/api/queue/complete/${farmerId}`,
                         {
                             method: "PUT"
                         }
@@ -322,11 +354,6 @@ function CentreDashboard({ language }) {
                 }
 
 
-                // =================================================
-                // IMPORTANT
-                // Keep this farmer selected for payment.
-                // =================================================
-
                 setPaymentFarmer(
                     data.booking
                 );
@@ -345,6 +372,11 @@ function CentreDashboard({ language }) {
 
             } catch (error) {
 
+                console.error(
+                    "Complete procurement error:",
+                    error
+                );
+
                 setMessage(
                     t.unableComplete ||
                     "Unable to complete procurement."
@@ -362,14 +394,9 @@ function CentreDashboard({ language }) {
     const handlePayment =
         async () => {
 
-            // ---------------------------------------------
-            // USE SELECTED PAYMENT FARMER
-            // ---------------------------------------------
-
             if (!paymentFarmer) {
 
                 setMessage(
-                    t.noCurrentFarmer ||
                     "No farmer selected for payment."
                 );
 
@@ -377,10 +404,6 @@ function CentreDashboard({ language }) {
 
             }
 
-
-            // ---------------------------------------------
-            // PROCUREMENT CHECK
-            // ---------------------------------------------
 
             if (
                 paymentFarmer.procurementStatus !==
@@ -397,10 +420,6 @@ function CentreDashboard({ language }) {
             }
 
 
-            // ---------------------------------------------
-            // ALREADY PAID
-            // ---------------------------------------------
-
             if (
                 paymentFarmer.paymentStatus ===
                 "Paid"
@@ -415,10 +434,6 @@ function CentreDashboard({ language }) {
 
             }
 
-
-            // ---------------------------------------------
-            // PAYMENT AMOUNT
-            // ---------------------------------------------
 
             if (
                 !paymentAmount ||
@@ -435,11 +450,16 @@ function CentreDashboard({ language }) {
             }
 
 
+            const farmerId =
+                paymentFarmer._id ||
+                paymentFarmer.id;
+
+
             try {
 
                 const response =
                     await fetch(
-                        `http://localhost:5000/api/payment/complete/${paymentFarmer.id}`,
+                        `http://localhost:5000/api/payment/complete/${farmerId}`,
                         {
                             method: "PUT",
 
@@ -479,10 +499,6 @@ function CentreDashboard({ language }) {
                 }
 
 
-                // ---------------------------------------------
-                // UPDATE SELECTED FARMER IMMEDIATELY
-                // ---------------------------------------------
-
                 setPaymentFarmer(
                     data.booking
                 );
@@ -500,6 +516,11 @@ function CentreDashboard({ language }) {
                 await loadQueue();
 
             } catch (error) {
+
+                console.error(
+                    "Payment error:",
+                    error
+                );
 
                 setMessage(
                     t.unablePayment ||
@@ -521,10 +542,6 @@ function CentreDashboard({ language }) {
 
             <div className="centre-card">
 
-                {/* =================================================
-                    HEADER
-                ================================================= */}
-
                 <h1>
                     🌾 {t.centre || "Procurement Centre"}
                 </h1>
@@ -536,9 +553,7 @@ function CentreDashboard({ language }) {
                 </p>
 
 
-                {/* =================================================
-                    DATE
-                ================================================= */}
+                {/* DATE */}
 
                 <label>
                     {t.date || "Date"}
@@ -556,9 +571,7 @@ function CentreDashboard({ language }) {
                 />
 
 
-                {/* =================================================
-                    TIME
-                ================================================= */}
+                {/* TIME */}
 
                 <label>
                     {t.timeSlot || "Time Slot"}
@@ -574,32 +587,28 @@ function CentreDashboard({ language }) {
                     }
                 >
 
-                    <option value="09:00 AM - 10:00 AM">
-                        09:00 AM - 10:00 AM
+                    {/* These values now match Booking.js */}
+
+                    <option value="08:00-09:00">
+                        08:00-09:00
                     </option>
 
-                    <option value="10:00 AM - 11:00 AM">
-                        10:00 AM - 11:00 AM
+                    <option value="09:00-10:00">
+                        09:00-10:00
                     </option>
 
-                    <option value="11:00 AM - 12:00 PM">
-                        11:00 AM - 12:00 PM
+                    <option value="10:00-11:00">
+                        10:00-11:00
                     </option>
 
-                    <option value="02:00 PM - 03:00 PM">
-                        02:00 PM - 03:00 PM
-                    </option>
-
-                    <option value="03:00 PM - 04:00 PM">
-                        03:00 PM - 04:00 PM
+                    <option value="11:00-12:00">
+                        11:00-12:00
                     </option>
 
                 </select>
 
 
-                {/* =================================================
-                    CURRENT FARMER
-                ================================================= */}
+                {/* CURRENT FARMER */}
 
                 <div className="current-box">
 
@@ -628,8 +637,6 @@ function CentreDashboard({ language }) {
                             </p>
 
 
-                            {/* PROCUREMENT STATUS */}
-
                             <p>
 
                                 {t.procurement ||
@@ -637,13 +644,8 @@ function CentreDashboard({ language }) {
 
                                 <strong
                                     style={{
-                                        fontSize: "16px",
-                                        marginLeft: "6px",
-                                        color:
-                                            currentFarmer.procurementStatus ===
-                                            "Completed"
-                                                ? "#2d7049"
-                                                : "#b7791f"
+                                        marginLeft:
+                                            "6px"
                                     }}
                                 >
 
@@ -667,8 +669,6 @@ function CentreDashboard({ language }) {
                             </p>
 
 
-                            {/* PAYMENT STATUS */}
-
                             <p>
 
                                 {t.payment ||
@@ -676,13 +676,8 @@ function CentreDashboard({ language }) {
 
                                 <strong
                                     style={{
-                                        fontSize: "16px",
-                                        marginLeft: "6px",
-                                        color:
-                                            currentFarmer.paymentStatus ===
-                                            "Paid"
-                                                ? "#2d7049"
-                                                : "#b7791f"
+                                        marginLeft:
+                                            "6px"
                                     }}
                                 >
 
@@ -706,10 +701,6 @@ function CentreDashboard({ language }) {
                             </p>
 
 
-                            {/* =================================================
-                                COMPLETE PROCUREMENT
-                            ================================================= */}
-
                             {currentFarmer.procurementStatus !==
                                 "Completed" && (
 
@@ -721,6 +712,7 @@ function CentreDashboard({ language }) {
                                 >
 
                                     ✓{" "}
+
                                     {t.completeProcurement ||
                                         "COMPLETE PROCUREMENT"}
 
@@ -734,10 +726,7 @@ function CentreDashboard({ language }) {
 
                         <>
 
-                            <strong>
-                                —
-                            </strong>
-
+                            <strong>—</strong>
 
                             <p>
                                 {t.noFarmerServing ||
@@ -751,24 +740,20 @@ function CentreDashboard({ language }) {
                 </div>
 
 
-                {/* =================================================
-                    PAYMENT SECTION
-                    ================================================= */}
+                {/* PAYMENT SECTION */}
 
                 {paymentFarmer && (
 
                     <div
                         className="current-box"
                         style={{
-                            marginTop: "20px",
-                            background: "#fff8e8"
+                            marginTop:
+                                "20px"
                         }}
                     >
 
                         <h3>
-                            💰{" "}
-                            {t.payment ||
-                                "Payment"}
+                            💰 {t.payment || "Payment"}
                         </h3>
 
 
@@ -790,17 +775,10 @@ function CentreDashboard({ language }) {
                             {t.procurement ||
                                 "Procurement"}:
 
-                            {" "}
+                            {" ✓ "}
 
-                            <strong
-                                style={{
-                                    color: "#2d7049"
-                                }}
-                            >
-                                ✓{" "}
-                                {t.completed ||
-                                    "Completed"}
-                            </strong>
+                            {t.completed ||
+                                "Completed"}
 
                         </p>
 
@@ -812,37 +790,23 @@ function CentreDashboard({ language }) {
 
                             {" "}
 
-                            <strong
-                                style={{
-                                    color:
-                                        paymentFarmer.paymentStatus ===
-                                        "Paid"
-                                            ? "#2d7049"
-                                            : "#b7791f"
-                                }}
-                            >
+                            {paymentFarmer.paymentStatus ===
+                            "Paid"
 
-                                {paymentFarmer.paymentStatus ===
-                                "Paid"
+                                ? `✓ ${
+                                    t.paid ||
+                                    "Paid"
+                                }`
 
-                                    ? `✓ ${
-                                        t.paid ||
-                                        "Paid"
-                                    }`
+                                : `⏳ ${
+                                    t.pending ||
+                                    "Pending"
+                                }`
 
-                                    : `⏳ ${
-                                        t.pending ||
-                                        "Pending"
-                                    }`
-
-                                }
-
-                            </strong>
+                            }
 
                         </p>
 
-
-                        {/* PAYMENT INPUT */}
 
                         {paymentFarmer.paymentStatus !==
                             "Paid" && (
@@ -851,6 +815,7 @@ function CentreDashboard({ language }) {
 
                                 <label>
                                     💰{" "}
+
                                     {t.paymentAmount ||
                                         "Payment Amount"}
                                 </label>
@@ -884,6 +849,7 @@ function CentreDashboard({ language }) {
                                 >
 
                                     💰{" "}
+
                                     {t.markPaymentPaid ||
                                         "MARK PAYMENT PAID"}
 
@@ -894,25 +860,15 @@ function CentreDashboard({ language }) {
                         )}
 
 
-                        {/* PAYMENT COMPLETED */}
-
                         {paymentFarmer.paymentStatus ===
                             "Paid" && (
 
-                            <div
-                                style={{
-                                    marginTop: "12px"
-                                }}
-                            >
+                            <div>
 
-                                <p
-                                    style={{
-                                        color: "#2d7049",
-                                        fontWeight: "bold"
-                                    }}
-                                >
+                                <p>
 
                                     ✓{" "}
+
                                     {t.paymentCompletedText ||
                                         "Payment Completed"}
 
@@ -927,13 +883,12 @@ function CentreDashboard({ language }) {
                                     <p>
 
                                         💰{" "}
+
                                         {t.amount ||
                                             "Amount"}:
 
                                         {" "}₹
-                                        {
-                                            paymentFarmer.paymentAmount
-                                        }
+                                        {paymentFarmer.paymentAmount}
 
                                     </p>
 
@@ -948,9 +903,7 @@ function CentreDashboard({ language }) {
                 )}
 
 
-                {/* =================================================
-                    NEXT FARMER
-                ================================================= */}
+                {/* NEXT FARMER */}
 
                 <button
                     className="next-button"
@@ -965,9 +918,7 @@ function CentreDashboard({ language }) {
                 </button>
 
 
-                {/* =================================================
-                    MESSAGE
-                ================================================= */}
+                {/* MESSAGE */}
 
                 {message && (
 
@@ -980,9 +931,7 @@ function CentreDashboard({ language }) {
                 )}
 
 
-                {/* =================================================
-                    WAITING FARMERS
-                ================================================= */}
+                {/* WAITING FARMERS */}
 
                 <div className="waiting-section">
 
@@ -1006,7 +955,10 @@ function CentreDashboard({ language }) {
 
                                 <div
                                     className="farmer-row"
-                                    key={farmer.id}
+                                    key={
+                                        farmer._id ||
+                                        farmer.id
+                                    }
                                 >
 
                                     <strong>
@@ -1033,9 +985,7 @@ function CentreDashboard({ language }) {
                 </div>
 
 
-                {/* =================================================
-                    COMPLETED FARMERS
-                ================================================= */}
+                {/* COMPLETED FARMERS */}
 
                 <div className="waiting-section">
 
@@ -1059,7 +1009,10 @@ function CentreDashboard({ language }) {
 
                                 <div
                                     className="farmer-row"
-                                    key={farmer.id}
+                                    key={
+                                        farmer._id ||
+                                        farmer.id
+                                    }
                                 >
 
                                     <strong>

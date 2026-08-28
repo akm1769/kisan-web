@@ -13,18 +13,11 @@ function Booking() {
     const [error, setError] = useState("");
     const [booking, setBooking] = useState(null);
 
-    // =========================================
-    // GET FARMER
-    // =========================================
-
     const farmer = JSON.parse(
         localStorage.getItem("farmer")
     );
 
-    // =========================================
     // LANGUAGE CHANGE
-    // =========================================
-
     useEffect(() => {
         const handleLanguageChange = () => {
             setLanguage(
@@ -55,10 +48,7 @@ function Booking() {
         };
     }, []);
 
-    // =========================================
     // LOAD CENTRES
-    // =========================================
-
     useEffect(() => {
         fetch("http://localhost:5000/api/centres")
             .then((response) => {
@@ -85,20 +75,13 @@ function Booking() {
             });
     }, [language]);
 
-    // =========================================
-    // SELECTED CENTRE
-    // IMPORTANT FIX
-    // =========================================
-
+    // IMPORTANT: MongoDB uses _id
     const selectedCentreData = centres.find(
         (centre) =>
-            String(centre.id) === String(selectedCentre)
+            String(centre._id) === String(selectedCentre)
     );
 
-    // =========================================
     // SUBMIT BOOKING
-    // =========================================
-
     const handleSubmit = async (event) => {
         event.preventDefault();
 
@@ -124,7 +107,7 @@ function Booking() {
                     ? "ದಯವಿಟ್ಟು ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ"
                     : language === "hindi"
                         ? "कृपया सभी विवरण भरें"
-                        : "Please fill all fields"
+                        : "Please select centre, date and time"
             );
 
             return;
@@ -141,7 +124,7 @@ function Booking() {
                     },
 
                     body: JSON.stringify({
-                        farmerId: farmer.id,
+                        farmerId: farmer._id,
                         centreId: String(selectedCentre),
                         date: date,
                         time: time
@@ -181,10 +164,6 @@ function Booking() {
             );
         }
     };
-
-    // =========================================
-    // RENDER
-    // =========================================
 
     return (
         <div className="booking-page">
@@ -239,8 +218,8 @@ function Booking() {
 
                         {centres.map((centre) => (
                             <option
-                                key={centre.id}
-                                value={String(centre.id)}
+                                key={centre._id}
+                                value={String(centre._id)}
                             >
                                 {centre.name} - {centre.location}
                             </option>
@@ -289,16 +268,20 @@ function Booking() {
                     >
                         <option value="">
                             {!selectedCentre
-                                ? (language === "kannada"
-                                    ? "ಮೊದಲು ಕೇಂದ್ರ ಆಯ್ಕೆಮಾಡಿ"
-                                    : language === "hindi"
-                                        ? "पहले केंद्र चुनें"
-                                        : "Select centre first")
-                                : (language === "kannada"
-                                    ? "ಸಮಯ ಆಯ್ಕೆಮಾಡಿ"
-                                    : language === "hindi"
-                                        ? "समय चुनें"
-                                        : "Select time")}
+                                ? (
+                                    language === "kannada"
+                                        ? "ಮೊದಲು ಕೇಂದ್ರ ಆಯ್ಕೆಮಾಡಿ"
+                                        : language === "hindi"
+                                            ? "पहले केंद्र चुनें"
+                                            : "Select centre first"
+                                )
+                                : (
+                                    language === "kannada"
+                                        ? "ಸಮಯ ಆಯ್ಕೆಮಾಡಿ"
+                                        : language === "hindi"
+                                            ? "समय चुनें"
+                                            : "Select time"
+                                )}
                         </option>
 
                         {selectedCentreData?.slots?.map(
@@ -312,8 +295,6 @@ function Booking() {
                             )
                         )}
                     </select>
-
-                    {/* BOOK BUTTON */}
 
                     <button type="submit">
                         {language === "kannada"
