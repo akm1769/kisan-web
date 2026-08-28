@@ -1,31 +1,17 @@
 import React, { useEffect, useState } from "react";
 
 function Booking() {
-
     const [language, setLanguage] = useState(
         localStorage.getItem("language") || "kannada"
     );
 
     const [centres, setCentres] = useState([]);
-
-    const [selectedCentre, setSelectedCentre] =
-        useState("");
-
-    const [date, setDate] =
-        useState("");
-
-    const [time, setTime] =
-        useState("");
-
-    const [message, setMessage] =
-        useState("");
-
-    const [error, setError] =
-        useState("");
-
-    const [booking, setBooking] =
-        useState(null);
-
+    const [selectedCentre, setSelectedCentre] = useState("");
+    const [date, setDate] = useState("");
+    const [time, setTime] = useState("");
+    const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
+    const [booking, setBooking] = useState(null);
 
     // =========================================
     // GET FARMER
@@ -35,20 +21,15 @@ function Booking() {
         localStorage.getItem("farmer")
     );
 
-
     // =========================================
     // LANGUAGE CHANGE
     // =========================================
 
     useEffect(() => {
-
         const handleLanguageChange = () => {
-
             setLanguage(
-                localStorage.getItem("language") ||
-                "kannada"
+                localStorage.getItem("language") || "kannada"
             );
-
         };
 
         window.addEventListener(
@@ -62,7 +43,6 @@ function Booking() {
         );
 
         return () => {
-
             window.removeEventListener(
                 "languageChanged",
                 handleLanguageChange
@@ -72,30 +52,28 @@ function Booking() {
                 "storage",
                 handleLanguageChange
             );
-
         };
-
     }, []);
-
 
     // =========================================
     // LOAD CENTRES
     // =========================================
 
     useEffect(() => {
+        fetch("http://localhost:5000/api/centres")
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error("Failed to load centres");
+                }
 
-        fetch(
-            "http://localhost:5000/api/centres"
-        )
-            .then(response =>
-                response.json()
-            )
-            .then(data => {
-
-                setCentres(data);
-
+                return response.json();
             })
-            .catch(() => {
+            .then((data) => {
+                console.log("Centres loaded:", data);
+                setCentres(data);
+            })
+            .catch((error) => {
+                console.error(error);
 
                 setError(
                     language === "kannada"
@@ -104,38 +82,31 @@ function Booking() {
                             ? "सर्वर से कनेक्ट नहीं हो सका"
                             : "Unable to connect to server"
                 );
-
             });
-
     }, [language]);
-
 
     // =========================================
     // SELECTED CENTRE
+    // IMPORTANT FIX
     // =========================================
 
-    const selectedCentreData =
-        centres.find(
-            centre =>
-                centre.id === selectedCentre
-        );
-
+    const selectedCentreData = centres.find(
+        (centre) =>
+            String(centre.id) === String(selectedCentre)
+    );
 
     // =========================================
     // SUBMIT BOOKING
     // =========================================
 
     const handleSubmit = async (event) => {
-
         event.preventDefault();
 
         setMessage("");
         setError("");
         setBooking(null);
 
-
         if (!farmer) {
-
             setError(
                 language === "kannada"
                     ? "ದಯವಿಟ್ಟು ಮೊದಲು ನೋಂದಾಯಿಸಿ"
@@ -145,16 +116,9 @@ function Booking() {
             );
 
             return;
-
         }
 
-
-        if (
-            !selectedCentre ||
-            !date ||
-            !time
-        ) {
-
+        if (!selectedCentre || !date || !time) {
             setError(
                 language === "kannada"
                     ? "ದಯವಿಟ್ಟು ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ"
@@ -164,47 +128,30 @@ function Booking() {
             );
 
             return;
-
         }
 
-
         try {
+            const response = await fetch(
+                "http://localhost:5000/api/bookings",
+                {
+                    method: "POST",
 
-            const response =
-                await fetch(
-                    "http://localhost:5000/api/bookings",
-                    {
-                        method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
 
-                        headers: {
-                            "Content-Type":
-                                "application/json"
-                        },
+                    body: JSON.stringify({
+                        farmerId: farmer.id,
+                        centreId: String(selectedCentre),
+                        date: date,
+                        time: time
+                    })
+                }
+            );
 
-                        body: JSON.stringify({
-
-                            farmerId:
-                                farmer.id,
-
-                            centreId:
-                                selectedCentre,
-
-                            date,
-
-                            time
-
-                        })
-
-                    }
-                );
-
-
-            const data =
-                await response.json();
-
+            const data = await response.json();
 
             if (!response.ok) {
-
                 setError(
                     data.message ||
                     (
@@ -217,20 +164,13 @@ function Booking() {
                 );
 
                 return;
-
             }
 
-
-            setBooking(
-                data.booking
-            );
-
-
-            setMessage(
-                data.message
-            );
+            setBooking(data.booking);
+            setMessage(data.message);
 
         } catch (error) {
+            console.error("Booking error:", error);
 
             setError(
                 language === "kannada"
@@ -239,122 +179,83 @@ function Booking() {
                         ? "सर्वर से कनेक्ट नहीं हो सका"
                         : "Unable to connect to server"
             );
-
         }
-
     };
-
 
     // =========================================
     // RENDER
     // =========================================
 
     return (
-
         <div className="booking-page">
 
             <div className="booking-card">
 
-                <h1>
-                    📅
-                </h1>
-
+                <h1>📅</h1>
 
                 <h2>
-
                     {language === "kannada"
                         ? "ನಿಮ್ಮ ಸಮಯ ಕಾಯ್ದಿರಿಸಿ"
                         : language === "hindi"
                             ? "अपना स्लॉट बुक करें"
                             : "Book Your Slot"}
-
                 </h2>
 
-
                 <p className="subtitle">
-
                     {language === "kannada"
                         ? "ಖರೀದಿ ಕೇಂದ್ರಕ್ಕೆ ಭೇಟಿ ನೀಡುವ ಸಮಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ"
                         : language === "hindi"
                             ? "खरीद केंद्र पर आने का समय चुनें"
                             : "Choose a time to visit the procurement centre"}
-
                 </p>
 
-
-                <form
-                    onSubmit={handleSubmit}
-                >
+                <form onSubmit={handleSubmit}>
 
                     {/* CENTRE */}
 
                     <label>
-
                         {language === "kannada"
                             ? "ಖರೀದಿ ಕೇಂದ್ರ"
                             : language === "hindi"
                                 ? "खरीद केंद्र"
                                 : "Procurement Centre"}
-
                     </label>
-
 
                     <select
                         value={selectedCentre}
                         onChange={(event) => {
-
-                            setSelectedCentre(
-                                event.target.value
-                            );
-
+                            setSelectedCentre(event.target.value);
                             setTime("");
-
+                            setError("");
                         }}
                     >
-
                         <option value="">
-
                             {language === "kannada"
                                 ? "ಕೇಂದ್ರ ಆಯ್ಕೆಮಾಡಿ"
                                 : language === "hindi"
                                     ? "केंद्र चुनें"
                                     : "Select centre"}
-
                         </option>
 
-
-                        {centres.map(
-                            centre => (
-
-                                <option
-                                    key={centre.id}
-                                    value={centre.id}
-                                >
-
-                                    {centre.name}
-                                    {" - "}
-                                    {centre.location}
-
-                                </option>
-
-                            )
-                        )}
-
+                        {centres.map((centre) => (
+                            <option
+                                key={centre.id}
+                                value={String(centre.id)}
+                            >
+                                {centre.name} - {centre.location}
+                            </option>
+                        ))}
                     </select>
-
 
                     {/* DATE */}
 
                     <label>
-
                         {language === "kannada"
                             ? "ದಿನಾಂಕ"
                             : language === "hindi"
                                 ? "तारीख"
                                 : "Date"}
-
                     </label>
-
 
                     <input
                         type="date"
@@ -365,158 +266,120 @@ function Booking() {
                                 .split("T")[0]
                         }
                         onChange={(event) =>
-                            setDate(
-                                event.target.value
-                            )
+                            setDate(event.target.value)
                         }
                     />
-
 
                     {/* TIME */}
 
                     <label>
-
                         {language === "kannada"
                             ? "ಸಮಯ"
                             : language === "hindi"
                                 ? "समय"
                                 : "Time"}
-
                     </label>
-
 
                     <select
                         value={time}
                         onChange={(event) =>
-                            setTime(
-                                event.target.value
-                            )
+                            setTime(event.target.value)
                         }
                         disabled={!selectedCentreData}
                     >
-
                         <option value="">
-
-                            {language === "kannada"
-                                ? "ಸಮಯ ಆಯ್ಕೆಮಾಡಿ"
-                                : language === "hindi"
-                                    ? "समय चुनें"
-                                    : "Select time"}
-
+                            {!selectedCentre
+                                ? (language === "kannada"
+                                    ? "ಮೊದಲು ಕೇಂದ್ರ ಆಯ್ಕೆಮಾಡಿ"
+                                    : language === "hindi"
+                                        ? "पहले केंद्र चुनें"
+                                        : "Select centre first")
+                                : (language === "kannada"
+                                    ? "ಸಮಯ ಆಯ್ಕೆಮಾಡಿ"
+                                    : language === "hindi"
+                                        ? "समय चुनें"
+                                        : "Select time")}
                         </option>
 
-
-                        {selectedCentreData &&
-                            selectedCentreData.slots.map(
-                                slot => (
-
-                                    <option
-                                        key={slot}
-                                        value={slot}
-                                    >
-
-                                        {slot}
-
-                                    </option>
-
-                                )
-                            )}
-
+                        {selectedCentreData?.slots?.map(
+                            (slot, index) => (
+                                <option
+                                    key={index}
+                                    value={slot}
+                                >
+                                    {slot}
+                                </option>
+                            )
+                        )}
                     </select>
-
 
                     {/* BOOK BUTTON */}
 
-                    <button
-                        type="submit"
-                    >
-
+                    <button type="submit">
                         {language === "kannada"
                             ? "ಸಮಯ ಕಾಯ್ದಿರಿಸಿ"
                             : language === "hindi"
                                 ? "स्लॉट बुक करें"
                                 : "BOOK SLOT"}
-
                     </button>
 
                 </form>
 
-
                 {/* SUCCESS */}
 
                 {message && booking && (
-
                     <div className="booking-success">
 
                         <h3>
-
                             ✓{" "}
-
                             {language === "kannada"
                                 ? "ಸಮಯ ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ"
                                 : language === "hindi"
                                     ? "स्लॉट बुक हो गया"
                                     : "Slot Booked"}
-
                         </h3>
 
-
                         <p>
-
                             <strong>
-
                                 {language === "kannada"
                                     ? "ಕೇಂದ್ರ"
                                     : language === "hindi"
                                         ? "केंद्र"
                                         : "Centre"}
-
                             </strong>
 
                             <br />
 
                             {booking.centreName}
-
                         </p>
 
-
                         <p>
-
                             <strong>
-
                                 {language === "kannada"
                                     ? "ದಿನಾಂಕ"
                                     : language === "hindi"
                                         ? "तारीख"
                                         : "Date"}
-
                             </strong>
 
                             <br />
 
                             {booking.date}
-
                         </p>
 
-
                         <p>
-
                             <strong>
-
                                 {language === "kannada"
                                     ? "ಸಮಯ"
                                     : language === "hindi"
                                         ? "समय"
                                         : "Time"}
-
                             </strong>
 
                             <br />
 
                             {booking.time}
-
                         </p>
-
 
                         <div className="queue-number">
 
@@ -526,39 +389,27 @@ function Booking() {
                                     ? "आपका कतार नंबर"
                                     : "Your Queue Number"}
 
-
                             <strong>
-
                                 #{booking.queueNumber}
-
                             </strong>
 
                         </div>
 
                     </div>
-
                 )}
-
 
                 {/* ERROR */}
 
                 {error && (
-
                     <div className="error-message">
-
                         {error}
-
                     </div>
-
                 )}
 
             </div>
 
         </div>
-
     );
-
 }
-
 
 export default Booking;
